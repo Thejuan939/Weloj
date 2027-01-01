@@ -41,15 +41,27 @@
     #app {
       height: 100%;
       width: 100%;
+      display: -webkit-box;
+      display: -webkit-flex;
       display: flex;
+      -webkit-box-orient: vertical;
+      -webkit-box-direction: normal;
+      -webkit-flex-direction: column;
       flex-direction: column;
+      -webkit-box-align: center;
+      -webkit-align-items: center;
       align-items: center;
+      -webkit-box-pack: center;
+      -webkit-justify-content: center;
       justify-content: center;
       padding: 4vmin;
-      padding-top: calc(4vmin + env(safe-area-inset-top));
-      padding-bottom: calc(4vmin + env(safe-area-inset-bottom));
-      gap: 2vmin;
+      /* En navegadores que soporten env(), respetamos el notch; los viejos lo ignoran. */
+      padding-top: calc(4vmin + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(4vmin + env(safe-area-inset-bottom, 0px));
+      text-align: center;
     }
+    /* Separación vertical sin depender de 'gap' (no existe en flexbox de KitKat) */
+    #clock { margin-bottom: 1.5vmin; }
 
     /* Hora principal */
     #clock {
@@ -62,70 +74,95 @@
       letter-spacing: -0.02em;
     }
 
-    /* La hora va sola en su línea para ser lo más grande posible. Los tamaños
-       usan min(ancho, alto) para crecer en cualquier orientación sin desbordar.
-       El segundo valor (vw) es el respaldo para navegadores sin min(). */
+    /* La hora va sola en su línea para ser lo más grande posible.
+       Los tamaños se basan en vw (ancho) en portrait y en vh (alto) en landscape,
+       con media queries en vez de min() para que funcione en navegadores viejos
+       (Android 4.4.4 / Chrome 33 no soportan la función CSS min()). */
     #time {
-      font-size: 34vw;                 /* respaldo para navegadores sin min() */
-      font-size: min(34vw, 60vh);
+      font-size: 34vw;
     }
 
-    /* Segunda línea: segundos + AM/PM */
-    #subline {
+    /* Segunda línea: segundos · AM/PM · batería · fecha, todo junto.
+       Usamos los prefijos -webkit- de flexbox para WebView de KitKat. */
+    #infoline {
+      display: -webkit-box;
+      display: -webkit-flex;
       display: flex;
-      align-items: baseline;
+      -webkit-box-pack: center;
+      -webkit-justify-content: center;
       justify-content: center;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-      gap: 0.3em;
-      margin-top: 0.5vmin;
-    }
-
-    #seconds {
-      font-size: 14vw;
-      font-size: min(14vw, 20vh);
-      color: #8a1414;
-      color: var(--fg-dim);
-      font-weight: 600;
-    }
-
-    #ampm {
-      font-size: 11vw;
-      font-size: min(11vw, 16vh);
-      color: #8a1414;
-      color: var(--fg-dim);
-      font-weight: 600;
-    }
-
-    /* Fecha */
-    #date {
-      font-size: 7vw;
-      font-size: min(7vw, 10vh);
-      color: #ff2d2d;
-      color: var(--fg);
-      font-weight: 400;
-      text-align: center;
-      text-transform: capitalize;
-    }
-
-    /* Batería */
-    #battery {
-      display: flex;
+      -webkit-box-align: center;
+      -webkit-align-items: center;
       align-items: center;
-      gap: 0.4em;
-      font-size: 6vw;
-      font-size: min(6vw, 8vh);
+      -webkit-flex-wrap: wrap;
+      flex-wrap: wrap;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      margin-top: 1vmin;
+    }
+
+    /* Separador entre elementos de la línea de info */
+    #infoline .sep {
+      color: #8a1414;
+      color: var(--fg-dim);
+      margin: 0 0.45em;
+      opacity: 0.7;
+    }
+
+    #infoline #seconds {
+      font-size: 9vw;
+      color: #8a1414;
+      color: var(--fg-dim);
+      font-weight: 600;
+    }
+
+    #infoline #ampm {
+      font-size: 7vw;
+      color: #8a1414;
+      color: var(--fg-dim);
+      font-weight: 600;
+    }
+
+    /* Batería dentro de la línea */
+    #battery {
+      display: -webkit-box;
+      display: -webkit-flex;
+      display: flex;
+      -webkit-box-align: center;
+      -webkit-align-items: center;
+      align-items: center;
+      font-size: 7vw;
       color: #8a1414;
       color: var(--fg-dim);
       font-weight: 500;
-      margin-top: 1vmin;
       font-variant-numeric: tabular-nums;
+    }
+    #bolt { margin-right: 0.15em; }
+
+    /* Fecha dentro de la línea */
+    #date {
+      font-size: 6vw;
+      color: #ff2d2d;
+      color: var(--fg);
+      font-weight: 400;
+      text-transform: capitalize;
     }
 
     #battery.charging #bolt { display: inline; }
     #bolt { display: none; color: var(--accent); }
     #battery.low #battery-level { color: var(--warn); }
     #battery.charging #battery-level { color: var(--accent); }
+
+    /* En landscape (alto chico), dimensionamos por vh para aprovechar el ancho
+       sin pasarnos de alto. Reemplaza lo que en navegadores modernos haría min(). */
+    @media (orientation: landscape) {
+      #time { font-size: 58vh; }
+      #infoline #seconds { font-size: 15vh; }
+      #infoline #ampm { font-size: 12vh; }
+      #battery { font-size: 12vh; }
+      #date { font-size: 10vh; }
+    }
 
     /* Overlay de brillo reducido (modo noche) */
     #dimmer {
@@ -153,8 +190,9 @@
       transition: opacity 0.4s ease;
       pointer-events: none;
       z-index: 10;
+      width: 92vw;                /* respaldo para navegadores sin min() */
       width: min(92vw, 520px);
-      padding-bottom: env(safe-area-inset-bottom);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     #controls.show {
@@ -229,9 +267,9 @@
     }
 
     /* En pantallas anchas ajustamos solo los controles (los tamaños del reloj
-       ya se adaptan solos con min(vw, vh)). */
+       ya se adaptan por vh en el bloque landscape de arriba). */
     @media (orientation: landscape) {
-      #app { gap: 1vmin; }
+      #clock { margin-bottom: 0.5vmin; }
       .ctrl-btn { font-size: 2.5vh; }
       .dim-control .dim-icon { font-size: 3vh; }
     }
@@ -256,14 +294,16 @@
     <div id="clock">
       <span id="time">--:--</span>
     </div>
-    <div id="subline">
+    <div id="infoline">
       <span id="seconds">--</span>
       <span id="ampm">--</span>
-    </div>
-    <div id="date">Cargando…</div>
-    <div id="battery">
-      <span id="bolt">⚡</span>
-      <span id="battery-level">--%</span>
+      <span class="sep" id="sep-bat">·</span>
+      <span id="battery">
+        <span id="bolt">⚡</span>
+        <span id="battery-level">--%</span>
+      </span>
+      <span class="sep">·</span>
+      <span id="date">Cargando…</span>
     </div>
   </div>
 
@@ -332,11 +372,23 @@
       var batteryEl = document.getElementById("battery");
       var levelEl = document.getElementById("battery-level");
 
+      function setClass(el, name, on) {
+        // classList.toggle(name, force) no existe en navegadores viejos; lo hacemos a mano.
+        if (on) el.classList.add(name);
+        else el.classList.remove(name);
+      }
+
       function renderBattery(bat) {
         var pct = Math.round(bat.level * 100);
         levelEl.textContent = pct + "%";
-        batteryEl.classList.toggle("charging", bat.charging);
-        batteryEl.classList.toggle("low", !bat.charging && pct <= 20);
+        setClass(batteryEl, "charging", bat.charging);
+        setClass(batteryEl, "low", !bat.charging && pct <= 20);
+      }
+
+      var sepBat = document.getElementById("sep-bat");
+      function hideBattery() {
+        batteryEl.style.display = "none";
+        if (sepBat) sepBat.style.display = "none";  // evita un separador huérfano
       }
 
       if (navigator.getBattery) {
@@ -345,11 +397,11 @@
           bat.addEventListener("levelchange", function () { renderBattery(bat); });
           bat.addEventListener("chargingchange", function () { renderBattery(bat); });
         }).catch(function () {
-          batteryEl.style.display = "none";
+          hideBattery();
         });
       } else {
-        // La API de batería no está disponible (p. ej. iOS / algunos navegadores)
-        batteryEl.style.display = "none";
+        // La API de batería no está disponible (Firefox, iOS, KitKat, etc.)
+        hideBattery();
       }
 
       // ---------- Wake Lock (mantener pantalla encendida) ----------
@@ -464,10 +516,6 @@
       // Si la app se abrió como PWA instalada (standalone), ya está sin barras del
       // navegador. Intentamos además el modo pantalla completa real al primer toque
       // (los navegadores exigen un gesto del usuario para activarlo).
-      var isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
-                         window.matchMedia("(display-mode: fullscreen)").matches ||
-                         window.navigator.standalone === true;
-
       var autoFsDone = false;
       function autoFullscreenOnce() {
         if (autoFsDone) return;
@@ -477,8 +525,14 @@
         }
         requestWakeLock();
       }
-      // El primer toque en cualquier lugar activa pantalla completa real
-      document.addEventListener("click", autoFullscreenOnce, { once: true });
+      // El primer toque en cualquier lugar activa pantalla completa real.
+      // Sin { once: true } (no soportado en navegadores viejos): nos
+      // desregistramos a mano tras el primer toque.
+      function firstTouchHandler() {
+        autoFullscreenOnce();
+        document.removeEventListener("click", firstTouchHandler, false);
+      }
+      document.addEventListener("click", firstTouchHandler, false);
 
       updateFsLabel();
 
