@@ -61,19 +61,22 @@
       letter-spacing: -0.02em;
     }
 
+    /* Los tamaños se calculan con min(ancho, alto) para crecer en cualquier
+       orientación sin desbordar. En portrait manda el ancho; en landscape
+       el reloj crece con el ancho pero queda acotado por el alto. */
     #time {
-      font-size: 22vw;
+      font-size: min(28vw, 42vh);
     }
 
     #seconds {
-      font-size: 10vw;
+      font-size: min(13vw, 19vh);
       color: var(--fg-dim);
       margin-left: 0.15em;
       font-weight: 600;
     }
 
     #ampm {
-      font-size: 7vw;
+      font-size: min(9vw, 13vh);
       color: var(--fg-dim);
       margin-left: 0.25em;
       font-weight: 600;
@@ -81,7 +84,7 @@
 
     /* Fecha */
     #date {
-      font-size: 6vw;
+      font-size: min(7vw, 10vh);
       color: var(--fg);
       font-weight: 400;
       text-align: center;
@@ -93,7 +96,7 @@
       display: flex;
       align-items: center;
       gap: 0.4em;
-      font-size: 5vw;
+      font-size: min(6vw, 8vh);
       color: var(--fg-dim);
       font-weight: 500;
       margin-top: 1vmin;
@@ -205,13 +208,10 @@
       cursor: pointer;
     }
 
-    /* En pantallas anchas (landscape / desktop) achicamos tipografías */
+    /* En pantallas anchas ajustamos solo los controles (los tamaños del reloj
+       ya se adaptan solos con min(vw, vh)). */
     @media (orientation: landscape) {
-      #time { font-size: 18vh; }
-      #seconds { font-size: 8vh; }
-      #ampm { font-size: 6vh; }
-      #date { font-size: 5vh; }
-      #battery { font-size: 4vh; }
+      #app { gap: 1vmin; }
       .ctrl-btn { font-size: 2.5vh; }
       .dim-control .dim-icon { font-size: 3vh; }
     }
