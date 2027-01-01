@@ -21,8 +21,15 @@ Abrí la URL desde Chrome en Android. Para la mejor experiencia, instalala: men�
 
 ## Compatibilidad
 
-- **Chrome en Android**: todas las funciones (batería, wake lock, pantalla completa).
-- **iOS / Safari**: la API de batería no existe, así que ese indicador se oculta; el resto funciona.
+| Función | Chrome Android | Firefox Android | iOS / Safari |
+|---|---|---|---|
+| Reloj, fecha, segundos | ✅ | ✅ | ✅ |
+| Modo oscuro / brillo / pantalla completa | ✅ | ✅ | ✅ |
+| Mantener pantalla encendida (Wake Lock) | ✅ | ✅ (Firefox 126+) | ✅ |
+| Estado de batería | ✅ | ❌ (Firefox la quitó) | ❌ |
+| Instalar como PWA (arranque fullscreen) | ✅ | ⚠️ limitado | ✅ (vía *Agregar a inicio*) |
+
+Cuando una función no está disponible, el reloj la oculta o la ignora sin romperse: **la hora siempre se muestra**. El código usa sintaxis ES5 y respaldos de CSS para funcionar también en navegadores y dispositivos viejos.
 
 ## Archivos
 
