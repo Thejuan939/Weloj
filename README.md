@@ -20,21 +20,21 @@ Reloj a pantalla completa para ver la hora mientras el dispositivo carga. Es una
 ### En un teléfono moderno
 Abrí la URL desde Chrome en Android. Para la mejor experiencia, instalala: menú ⋮ → **Instalar app** (o *Agregar a pantalla de inicio*). Al abrirla desde el ícono arranca directo a pantalla completa.
 
-### En un dispositivo viejo (Android 4.4 KitKat y similares)
-Usá el archivo **`reloj-offline.html`**: descargalo al teléfono y abrilo con el navegador. Es un único archivo, sin dependencias, que funciona **sin internet** (no usa service worker ni manifest, que no existen en esos navegadores). El reloj, la fecha, los segundos, el color y el modo oscuro funcionan; el wake lock y la batería se omiten solos si el navegador no los soporta.
+### En un dispositivo viejo (Android 4.4 KitKat, p. ej. con Firefox 68)
+Usá el archivo **`reloj-offline.html`**: descargalo al teléfono y abrilo con el navegador. Es un único archivo, sin dependencias, que funciona **sin internet** (no usa service worker ni manifest). El reloj, la fecha, los segundos, el color y el modo oscuro funcionan; el wake lock y la batería se omiten solos porque Firefox 68 no los ofrece.
 
 ## Compatibilidad
 
-| Función | Chrome Android | Firefox Android | iOS / Safari | Android 4.4 (KitKat) |
+| Función | Chrome Android | Firefox Android | iOS / Safari | KitKat + Firefox 68 |
 |---|---|---|---|---|
 | Reloj, fecha, segundos | ✅ | ✅ | ✅ | ✅ |
 | Color rojo / modo oscuro / brillo | ✅ | ✅ | ✅ | ✅ |
-| Pantalla completa | ✅ | ✅ | ✅ | ⚠️ parcial |
+| Pantalla completa | ✅ | ✅ | ✅ | ✅ |
 | Mantener pantalla encendida (Wake Lock) | ✅ | ✅ (Firefox 126+) | ✅ | ❌ |
 | Estado de batería | ✅ | ❌ (Firefox la quitó) | ❌ | ❌ |
 | Instalar como PWA (arranque fullscreen) | ✅ | ⚠️ limitado | ✅ (vía *Agregar a inicio*) | ❌ |
 
-Cuando una función no está disponible, el reloj la oculta o la ignora sin romperse: **la hora siempre se muestra**. El código usa sintaxis ES5, flexbox con prefijos `-webkit-` y media queries (en vez de `min()`) para funcionar también en navegadores y dispositivos viejos.
+Cuando una función no está disponible, el reloj la oculta o la ignora sin romperse: **la hora siempre se muestra**. El CSS usa media queries en vez de `min()` (que Firefox 68 no soporta) y mantiene respaldos para motores viejos.
 
 ## Archivos
 

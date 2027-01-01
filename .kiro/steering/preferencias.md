@@ -1,9 +1,10 @@
 # Preferencias del proyecto Weloj
 
 ## Dispositivos objetivo
-- El dispositivo más viejo a soportar es **Android 4.4.4 (KitKat)**, con WebView/Chrome 33 de 2014.
-- Mantener compatibilidad: sintaxis JS ES5 (sin async/await ni arrow functions), flexbox con prefijos `-webkit-`, evitar `min()`/`gap` en CSS (usar media queries y márgenes), colores con respaldo literal antes de variables CSS.
-- No recortar el código de compatibilidad mientras ese dispositivo siga en uso. Revisar/actualizar solo cuando el usuario lo pida.
+- El dispositivo más viejo a soportar es **Android 4.4.4 (KitKat)**, pero **NO con Chrome** (el usuario lo desinstaló). El navegador real en ese equipo es **Firefox 68.11.0** (ESR 2019-2020), que es la última versión de Firefox que llegó a KitKat.
+- Restricciones reales de Firefox 68 que importan para el CSS: **no soporta `min()`** (llegó en FF 75) → usar media queries; conviene evitar `gap` en flex por seguridad. Flexbox, `async/await`, arrow functions y `classList.toggle(name, force)` SÍ funcionan en FF 68, así que no son estrictamente necesarios de evitar, pero el código actual ya los evita y funciona bien.
+- APIs ausentes en Firefox 68 (manejadas sin romper): `getBattery` (Firefox la eliminó) y Wake Lock (llegó en FF 126).
+- No recortar el código de compatibilidad mientras ese dispositivo siga en uso; los respaldos extra no molestan. Revisar/actualizar solo cuando el usuario lo pida.
 
 ## Ramas y PRs
 - No crear ramas nuevas sin necesidad. Mientras un PR siga abierto, seguir agregando commits a esa misma rama.
